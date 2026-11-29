@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: Run jactionlint
-        uses: TimSchoenle/actions/actions/security/jactionlint@ded012bb09f11e42381c9b1b7c3ff0dbc09156bf # tag=actions-security-jactionlint-v1.1.6
+        uses: TimSchoenle/actions/actions/security/jactionlint@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-security-jactionlint-v1.1.7
         with:
           online: 'true'
           strict-exit: 'true'
