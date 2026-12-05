@@ -13,12 +13,46 @@ concurrency:
 permissions: { }
 
 jobs:
-  # Release-please pull requests (a `release-please--` branch of this repository, opened by the
-  # release App, user id 248313786) only bump the version and write the changelog, and every
-  # suite below already ran on the commits being released, so those jobs skip on them. A
-  # skipped job satisfies a required check, so the pull request stays mergeable.
+  # Release-please pull requests only bump the version and write the changelog, and every suite
+  # below already ran on the commits being released, so the suites skip on them. `release-pr`
+  # decides that once; the gated jobs read its `skip` output. A skipped job satisfies a required
+  # check, so the pull request stays mergeable.
   # `checkstyle` and `build` (without tests) still run: `build` compiles at the version
   # release-please wrote into gradle.properties, and needs `checkstyle`.
+  release-pr:
+    name: Release PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      skip: ${{ steps.detect.outputs.skip }}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - name: Detect a release-please pull request
+        id: detect
+        env:
+          # automatic-release-manager[bot], the GitHub App that opens the release-please pull
+          # requests. Its user id, not its login: an id cannot be taken over by renaming.
+          RELEASE_BOT_USER_ID: "248313786"
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        # A `release-please--` branch of this repository (a fork cannot claim the name), opened
+        # by the release App. Anything else, including every push, runs the full suite.
+        run: |
+          skip=false
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] \
+            && [[ "$HEAD_REF" == release-please--* ]] \
+            && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] \
+            && [ "$AUTHOR_ID" = "$RELEASE_BOT_USER_ID" ]; then
+            skip=true
+            echo "::notice::release-please pull request: suites skipped"
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
   checkstyle:
     name: CheckStyle
     runs-on: ubuntu-latest
@@ -68,11 +102,8 @@ jobs:
 
   test:
     name: Test
-    if: >-
-      ${{ !(startsWith(github.head_ref, 'release-please--')
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.user.id == 248313786) }}
-    needs: build
+    needs: [release-pr, build]
+    if: needs.release-pr.outputs.skip != 'true'
     strategy:
       matrix:
         os: [ ubuntu-latest, windows-latest, macos-latest ]
@@ -111,10 +142,8 @@ jobs:
   # `functionalTest` included, which `test` above leaves out.
   coverage:
     name: Coverage
-    if: >-
-      ${{ !(startsWith(github.head_ref, 'release-please--')
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.user.id == 248313786) }}
+    needs: release-pr
+    if: needs.release-pr.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
