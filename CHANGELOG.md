@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.30](https://github.com/TimSchoenle/gradle-jextract/compare/v0.3.29...v0.3.30) (2026-12-05)
+
+
+### Dependencies
+
+* **deps:** update gradle to v9.9.3 ([#370](https://github.com/TimSchoenle/gradle-jextract/issues/370)) ([0ba55eb](https://github.com/TimSchoenle/gradle-jextract/commit/0ba55eb454903da73d64186ee2cfe7056dafb352))
+
 ## [0.3.29](https://github.com/TimSchoenle/gradle-jextract/compare/v0.3.28...v0.3.29) (2026-11-29)
 
 
