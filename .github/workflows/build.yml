@@ -13,6 +13,12 @@ concurrency:
 permissions: { }
 
 jobs:
+  # Release-please pull requests (a `release-please--` branch of this repository, opened by the
+  # release App, user id 248313786) only bump the version and write the changelog, and every
+  # suite below already ran on the commits being released, so those jobs skip on them. A
+  # skipped job satisfies a required check, so the pull request stays mergeable.
+  # `checkstyle` and `build` (without tests) still run: `build` compiles at the version
+  # release-please wrote into gradle.properties, and needs `checkstyle`.
   checkstyle:
     name: CheckStyle
     runs-on: ubuntu-latest
@@ -62,6 +68,10 @@ jobs:
 
   test:
     name: Test
+    if: >-
+      ${{ !(startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.id == 248313786) }}
     needs: build
     strategy:
       matrix:
@@ -101,6 +111,10 @@ jobs:
   # `functionalTest` included, which `test` above leaves out.
   coverage:
     name: Coverage
+    if: >-
+      ${{ !(startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.id == 248313786) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
