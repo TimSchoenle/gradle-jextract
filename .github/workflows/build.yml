@@ -137,6 +137,29 @@ jobs:
           report_paths: '**/build/test-results/test/TEST-*.xml'
           require_tests: true
 
+  # The `main` ruleset requires each `Test (<os>)` context. A job skipped by its `if` never expands
+  # its matrix, so those contexts would never report on a release-please pull request and it could
+  # not merge. This stand-in reports them, under the same name and matrix, only when `test` skips
+  # for that reason. It runs on ubuntu-latest whatever the os, since it only echoes.
+  test-release-pr:
+    name: Test
+    needs: release-pr
+    if: needs.release-pr.outputs.skip == 'true'
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Skipped on a release-please pull request
+        run: echo "The tests already ran on the commits being released."
+
   # Kept apart from `test`, so a Codecov outage fails this job alone. The upload authenticates
   # with this job's OIDC token, so the job needs no environment and no secret.
   # `.github/codecov.yml` decides what the Codecov statuses check. Every Test task runs here,
