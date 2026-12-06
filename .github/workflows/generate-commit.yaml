@@ -46,7 +46,7 @@ jobs:
       contents: read # to fetch the commit the patch applies to
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -63,7 +63,7 @@ jobs:
       #   src/**/*.java    rewriteAndFormat: the spotless block formats `java` alone, and the
       #                    de.timscho.rewrite.Style recipe is Java static analysis
       - name: Commit Generated Files
-        uses: TimSchoenle/actions/actions/common/commit-generated-files@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-commit-generated-files-v1.3.6
+        uses: TimSchoenle/actions/actions/common/commit-generated-files@77cf5435d9a0ff5b96866d06fc6344783b67c725 # tag=actions-common-commit-generated-files-v1.4.0
         with:
           client_id: ${{ secrets.ACTIONS_MAINTENANCE_APP_ID }}
           private_key: ${{ secrets.ACTIONS_MAINTENANCE_PRIVATE_KEY }}
