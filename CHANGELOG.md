@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.30](https://github.com/TimSchoenle/gradle-jextract/compare/v0.3.29...v0.3.30) (2026-12-06)
+
+
+### Dependencies
+
+* **deps:** update checkstyle to v14.5.0 ([#375](https://github.com/TimSchoenle/gradle-jextract/issues/375)) ([c61f221](https://github.com/TimSchoenle/gradle-jextract/commit/c61f22160dd2108d5a6ff0d44c63b0a48d69e87e))
+* **deps:** update gradle to v9.9.3 ([#370](https://github.com/TimSchoenle/gradle-jextract/issues/370)) ([0ba55eb](https://github.com/TimSchoenle/gradle-jextract/commit/0ba55eb454903da73d64186ee2cfe7056dafb352))
+
 ## [0.3.29](https://github.com/TimSchoenle/gradle-jextract/compare/v0.3.28...v0.3.29) (2026-11-29)
 
 
