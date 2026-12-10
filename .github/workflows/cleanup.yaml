@@ -30,6 +30,6 @@ jobs:
       # `branch` is left empty on purpose: the action then reads the deleted branch from the
       # `delete` payload, and refuses every other event and the default branch.
       - name: Cleanup Caches
-        uses: TimSchoenle/actions/actions/maintenance/wipe-cache@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-maintenance-wipe-cache-v3.1.4
+        uses: TimSchoenle/actions/actions/maintenance/wipe-cache@007ae8a761c2009c3489bad6ea20baf7df2c3906 # tag=actions-maintenance-wipe-cache-v3.1.7
         with:
           token: ${{ github.token }}
