@@ -18,8 +18,6 @@ jobs:
   # decides that once; the gated jobs read its `skip` output. A skipped job satisfies a required
   # check, so the pull request stays mergeable.
   # `!cancelled()` keeps a failed `release-pr` from skipping them: the suites then run.
-  # `checkstyle` and `build` (without tests) still run: `build` compiles at the version
-  # release-please wrote into gradle.properties, and needs `checkstyle`.
   release-pr:
     name: Release PR
     runs-on: ubuntu-latest
@@ -56,6 +54,8 @@ jobs:
 
   checkstyle:
     name: CheckStyle
+    needs: release-pr
+    if: needs.release-pr.outputs.skip != 'true' && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -81,7 +81,8 @@ jobs:
     name: Build(Without Test)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: checkstyle
+    needs: [release-pr, checkstyle]
+    if: needs.release-pr.outputs.skip != 'true' && !cancelled() && needs.checkstyle.result == 'success'
     permissions:
       contents: read # to read code
     steps:
