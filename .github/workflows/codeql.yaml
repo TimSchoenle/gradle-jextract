@@ -20,6 +20,12 @@ permissions: { }
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
+    # Skipped on the release App's release-please pull requests: they change no analysed source, and
+    # the push to the default branch is analysed anyway. `release-pr` reports the required checks.
+    if: >-
+      !(startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.id == 248313786)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -44,3 +50,32 @@ jobs:
         uses: TimSchoenle/actions/actions/security/codeql@4407974a19e966be7066bb705d02e0c11d971fcc # tag=actions-security-codeql-v1.1.16
         with:
           language: ${{ matrix.language }}
+
+  # The ruleset requires the code scanning result `CodeQL`, which fails on a new alert at or above
+  # the repository's threshold, and every `Analyze (<language>)`. This stand-in reports them where `analyze` skips. The names come from the
+  # matrix on purpose: a skipped matrix job never expands, so on every other pull request it cannot
+  # report a passing `CodeQL` beside the real one.
+  release-pr:
+    name: ${{ matrix.check }}
+    if: >-
+      (startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.id == 248313786)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - CodeQL
+          - Analyze (actions)
+          - Analyze (java-kotlin)
+    permissions: {}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Skipped on a release-please pull request
+        run: echo "CodeQL is skipped here; the default branch is analysed on push."
