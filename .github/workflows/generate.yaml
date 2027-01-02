@@ -92,7 +92,12 @@ jobs:
   # Runs `rewriteAndFormat` and hands on what it changed as a patch.
   auto-format:
     name: Auto-Format
-    if: github.event_name == 'pull_request'
+    # Skipped on the release App's release-please pull requests: they change no Java source.
+    if: >-
+      github.event_name == 'pull_request'
+      && !(startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.id == 248313786)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
